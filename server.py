@@ -19,7 +19,7 @@ import db
 import overlap_engine
 
 BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR = BASE_DIR / "public" if (BASE_DIR / "public").is_dir() else BASE_DIR / "static"
 
 # Live SSE subscribers keyed by room_code -> list[queue.Queue]
 _ROOM_SUBSCRIBERS: dict[str, list[queue.Queue[str]]] = {}
@@ -96,6 +96,7 @@ class OverlapHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self) -> None:
+        db.ensure_initialized()
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)
@@ -157,6 +158,7 @@ class OverlapHandler(BaseHTTPRequestHandler):
         self._serve_static(path)
 
     def do_POST(self) -> None:
+        db.ensure_initialized()
         parsed = urlparse(self.path)
         path = parsed.path
 
@@ -268,6 +270,7 @@ class OverlapHandler(BaseHTTPRequestHandler):
         self._send_json(404, {"error": "API endpoint not found"})
 
     def do_PATCH(self) -> None:
+        db.ensure_initialized()
         parsed = urlparse(self.path)
         path = parsed.path
 
@@ -322,6 +325,7 @@ class OverlapHandler(BaseHTTPRequestHandler):
         self._send_json(404, {"error": "API endpoint not found"})
 
     def do_DELETE(self) -> None:
+        db.ensure_initialized()
         parsed = urlparse(self.path)
         m_sess = re.fullmatch(r"/api/sessions/(\d+)", parsed.path)
         if m_sess:
@@ -347,9 +351,12 @@ class OverlapHandler(BaseHTTPRequestHandler):
             _ROOM_SUBSCRIBERS.setdefault(room_code, []).append(q)
 
         try:
-            init_payload = f"event: room_updated\ndata: {json.dumps({'room': room})}\n\n"
+            init_payload = f"retry: 2500\nevent: room_updated\ndata: {json.dumps({'room': room})}\n\n"
             self.wfile.write(init_payload.encode("utf-8"))
             self.wfile.flush()
+
+            if os.environ.get("VERCEL"):
+                return
 
             while True:
                 try:
@@ -379,6 +386,13 @@ def _clean_str_list(val: Any) -> list[str]:
             seen.add(s.lower())
             out.append(s[:48])
     return out[:24]
+
+
+# Top-level Vercel Python entrypoint (`handler` subclassing BaseHTTPRequestHandler)
+class handler(OverlapHandler):
+    """Vercel serverless entrypoint."""
+
+    protocol_version = "HTTP/1.0" if os.environ.get("VERCEL") else "HTTP/1.1"
 
 
 def run_server(host: str = "127.0.0.1", port: int = 8040) -> None:

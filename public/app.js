@@ -28,6 +28,8 @@
 
   let constellation = null;
   let roomSyncTimer = null;
+  let roomPollTimer = null;
+  let lastRoomUpdatedAt = 0;
 
   const $ = (id) => document.getElementById(id);
 
@@ -786,9 +788,26 @@
       renderSessionResults(payload.session);
       toast("Overlap revealed in live room!");
     });
+
+    if (roomPollTimer) clearInterval(roomPollTimer);
+    roomPollTimer = setInterval(async () => {
+      if (!state.roomCode || document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch(`/api/rooms/${encodeURIComponent(state.roomCode)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.room && data.room.updated_at !== lastRoomUpdatedAt) {
+          applyRoomPayload(data.room);
+          if (data.session && (!state.currentSession || state.currentSession.id !== data.session.id)) {
+            renderSessionResults(data.session);
+          }
+        }
+      } catch (e) {}
+    }, 3000);
   }
 
   function applyRoomPayload(room) {
+    lastRoomUpdatedAt = room.updated_at || 0;
     state.personAName = room.person_a_name;
     state.personBName = room.person_b_name;
     state.personAInterests = [...room.person_a_interests];
@@ -841,6 +860,10 @@
     if (state.eventSource) {
       state.eventSource.close();
       state.eventSource = null;
+    }
+    if (roomPollTimer) {
+      clearInterval(roomPollTimer);
+      roomPollTimer = null;
     }
     state.roomCode = null;
     state.roomRole = "both";

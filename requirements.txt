@@ -1,0 +1,1 @@
+# Pure Python stdlib + SQLite3 — no external pip packages required

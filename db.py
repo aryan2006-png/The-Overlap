@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import sqlite3
 import string
@@ -13,10 +14,14 @@ from pathlib import Path
 from typing import Any, Iterator
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+if os.environ.get("VERCEL") or not os.access(BASE_DIR, os.W_OK):
+    DATA_DIR = Path("/tmp/the-overlap-data")
+else:
+    DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "overlap.db"
 
 _DB_LOCK = threading.RLock()
+_INITIALIZED = False
 
 
 def _ensure_data_dir() -> None:
@@ -36,6 +41,13 @@ def get_conn() -> Iterator[sqlite3.Connection]:
             conn.commit()
         finally:
             conn.close()
+
+
+def ensure_initialized() -> None:
+    global _INITIALIZED
+    if not _INITIALIZED or not DB_PATH.exists():
+        init_db()
+        _INITIALIZED = True
 
 
 def init_db() -> None:
