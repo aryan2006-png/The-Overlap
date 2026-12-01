@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-depth="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Overlap — Talk About This (PS 04)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Ambient Animated Aurora & Grain Background -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+    <div class="grain-overlay"></div>
+    <canvas id="particle-bg"></canvas>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 44 28" width="38" height="24" fill="none">
+            <circle cx="16" cy="14" r="10.5" stroke="currentColor" stroke-width="2.2" class="ring-a" />
+            <circle cx="28" cy="14" r="10.5" stroke="currentColor" stroke-width="2.2" class="ring-b" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>The Overlap</strong>
+          <small>DOMAIN 02 · PS 04 · TALK ABOUT THIS</small>
+        </span>
+      </a>
+
+      <nav class="nav-actions">
+        <button id="btn-live-room" class="nav-pill" type="button" title="Two-device live sync room">
+          <span class="pulse-dot" id="room-status-dot"></span>
+          <span id="room-nav-label">Live Room</span>
+        </button>
+
+        <button id="btn-history" class="nav-pill" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span>History</span>
+          <span class="count-badge" id="history-count">0</span>
+        </button>
+
+        <button id="btn-ai-settings" class="nav-pill" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+          <span id="ai-nav-label">AI Studio</span>
+        </button>
+
+        <button id="btn-theme-toggle" class="icon-btn" type="button" aria-label="Toggle Light or Deep Velvet visual theme" title="Switch Visual Theme (Daylight / Midnight)">
+          <svg class="sun-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <svg class="moon-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="page-shell">
+    <!-- Hero Banner -->
+    <section class="hero-card reveal-up">
+      <div class="hero-content">
+        <div class="eyebrow-row">
+          <span class="eyebrow-chip">PS 04 · TALK ABOUT THIS</span>
+          <span class="eyebrow-chip subtle">Exact + Semantic Overlaps</span>
+          <span class="eyebrow-chip subtle">10 Personalised Starters</span>
+        </div>
+        <h1 class="hero-title">
+          Two strangers always share<br />
+          <em>more than they think.</em>
+        </h1>
+        <p class="hero-sub">
+          Enter both sets of interests — even seemingly different ones like <strong>Cricket</strong> and <strong>Football</strong>.
+          Watch exact matches, hidden category bridges, and 10 tailored conversation starters come alive.
+        </p>
+
+        <div class="demo-bar">
+          <span class="demo-label">Instant Scenarios:</span>
+          <div id="demo-persona-pills" class="demo-pills"></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" id="hero-venn-stage" aria-hidden="true">
+        <div class="venn-orbit">
+          <div class="venn-circle venn-left">
+            <span>Person A</span>
+          </div>
+          <div class="venn-circle venn-right">
+            <span>Person B</span>
+          </div>
+          <div class="venn-core">
+            <svg viewBox="0 0 44 28" width="48" height="30" fill="none">
+              <circle cx="16" cy="14" r="10.5" stroke="white" stroke-width="2.2" />
+              <circle cx="28" cy="14" r="10.5" stroke="white" stroke-width="2.2" />
+            </svg>
+            <small>Common Ground</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Room Banner (Hidden unless in active room) -->
+    <section id="active-room-banner" class="room-banner hidden">
+      <div class="room-banner-left">
+        <span class="live-badge">LIVE SYNC</span>
+        <div>
+          <strong id="banner-room-code">OVL-XXXX</strong>
+          <span id="banner-room-meta" class="muted">Waiting for updates…</span>
+        </div>
+      </div>
+      <div class="room-banner-actions">
+        <div class="role-switcher" role="group" aria-label="Device role">
+          <button type="button" class="role-btn active" data-role="both">Both</button>
+          <button type="button" class="role-btn" data-role="a">I'm Person A</button>
+          <button type="button" class="role-btn" data-role="b">I'm Person B</button>
+        </div>
+        <button id="btn-copy-room-link" class="ghost-btn" type="button">Copy Invite Link</button>
+        <button id="btn-leave-room" class="ghost-btn danger" type="button">Exit Room</button>
+      </div>
+    </section>
+
+    <!-- Dual Interest Builder Studio -->
+    <section class="builder-section reveal-up" style="--delay: 80ms">
+      <div class="builder-grid">
+        <!-- Person A Card -->
+        <article class="person-card person-a" id="card-person-a">
+          <div class="person-head">
+            <span class="person-avatar avatar-a">A</span>
+            <div class="person-name-wrap">
+              <label for="input-name-a">First Person</label>
+              <input id="input-name-a" class="name-input" type="text" value="Aarav" maxlength="24" placeholder="Enter name..." />
+            </div>
+            <span class="tag-counter"><span id="count-a">0</span> interests</span>
+          </div>
+
+          <div class="tag-input-box">
+            <input id="input-interest-a" type="text" placeholder="Type an interest (e.g. Cricket, Coffee, Sci-Fi)..." autocomplete="off" />
+            <button id="btn-add-a" class="add-tag-btn" type="button">Add</button>
+            <div id="autocomplete-a" class="autocomplete-menu hidden"></div>
+          </div>
+
+          <div id="tags-a" class="tags-cloud" aria-live="polite"></div>
+
+          <div class="quick-suggest-row">
+            <span class="quick-label">Quick add:</span>
+            <div id="quick-a" class="quick-chips"></div>
+          </div>
+        </article>
+
+        <!-- Center Convergence Controls -->
+        <div class="center-bridge">
+          <div class="bridge-line"></div>
+          <div class="depth-toggle-card">
+            <span class="depth-caption">Conversation Mode</span>
+            <div class="depth-segmented" id="depth-segmented">
+              <div class="depth-slider"></div>
+              <button type="button" class="depth-opt active" data-depth="light">
+                <span>☀ Light</span>
+                <small>Playful & Breezy</small>
+              </button>
+              <button type="button" class="depth-opt" data-depth="deep">
+                <span>✦ Deep</span>
+                <small>Thoughtful & Real</small>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-discover" class="discover-btn" type="button">
+            <span class="btn-shine"></span>
+            <span class="btn-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+            </span>
+            <span class="btn-label">Discover Overlap</span>
+          </button>
+
+          <button id="btn-swap-sides" class="mini-ghost" type="button" title="Clear or shuffle demo">
+            ↻ Randomize Pair
+          </button>
+          <div class="bridge-line"></div>
+        </div>
+
+        <!-- Person B Card -->
+        <article class="person-card person-b" id="card-person-b">
+          <div class="person-head">
+            <span class="person-avatar avatar-b">B</span>
+            <div class="person-name-wrap">
+              <label for="input-name-b">Second Person</label>
+              <input id="input-name-b" class="name-input" type="text" value="Meera" maxlength="24" placeholder="Enter name..." />
+            </div>
+            <span class="tag-counter"><span id="count-b">0</span> interests</span>
+          </div>
+
+          <div class="tag-input-box">
+            <input id="input-interest-b" type="text" placeholder="Type an interest (e.g. Football, Matcha, Design)..." autocomplete="off" />
+            <button id="btn-add-b" class="add-tag-btn" type="button">Add</button>
+            <div id="autocomplete-b" class="autocomplete-menu hidden"></div>
+          </div>
+
+          <div id="tags-b" class="tags-cloud" aria-live="polite"></div>
+
+          <div class="quick-suggest-row">
+            <span class="quick-label">Quick add:</span>
+            <div id="quick-b" class="quick-chips"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Convergence Loading Overlay Transition -->
+    <div id="convergence-loader" class="convergence-overlay hidden" aria-hidden="true">
+      <div class="convergence-inner">
+        <div class="orb-merge">
+          <div class="m-orb m-a"></div>
+          <div class="m-orb m-b"></div>
+          <div class="m-spark"></div>
+        </div>
+        <p id="convergence-status">Mapping semantic bridges & crafting 10 starters…</p>
+      </div>
+    </div>
+
+    <!-- Results Stage -->
+    <section id="results-stage" class="results-stage hidden">
+      <!-- Summary + Radial Score -->
+      <div class="result-summary-card">
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 140 140" width="140" height="140">
+            <defs>
+              <linearGradient id="overlapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4F46E5" />
+                <stop offset="55%" stop-color="#7C3AED" />
+                <stop offset="100%" stop-color="#EC4899" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="70" cy="70" r="58" />
+            <circle id="score-ring-progress" class="ring-fill" cx="70" cy="70" r="58" />
+          </svg>
+          <div class="score-center">
+            <strong id="score-value">0%</strong>
+            <span>OVERLAP</span>
+          </div>
+        </div>
+
+        <div class="archetype-info">
+          <div class="archetype-badges">
+            <span class="archetype-pill" id="archetype-title">Kindred Frequency</span>
+            <span class="engine-pill" id="engine-badge">Semantic Graph</span>
+          </div>
+          <h2 id="result-headline" class="result-headline">Aarav & Meera's Common Ground</h2>
+          <p id="archetype-tagline" class="archetype-tagline"></p>
+          <div class="stats-strip">
+            <div class="stat-box">
+              <strong id="stat-exact">0</strong>
+              <span>Exact Matches</span>
+            </div>
+            <div class="stat-box">
+              <strong id="stat-related">0</strong>
+              <span>Related Bridges</span>
+            </div>
+            <div class="stat-box">
+              <strong id="stat-total">0</strong>
+              <span>Total Links</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-actions">
+          <button id="btn-keepsake" class="secondary-btn" type="button">
+            ✦ Keepsake Card
+          </button>
+          <button id="btn-remix" class="secondary-btn" type="button">
+            ↻ Remix 10 Starters
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Constellation Visualizer -->
+      <div class="visualizer-grid">
+        <div class="canvas-panel">
+          <div class="panel-head">
+            <div>
+              <h3>The Overlap Constellation</h3>
+              <p>Hover any interest node or glowing bridge to inspect how your worlds connect.</p>
+            </div>
+            <div class="legend-pills">
+              <span class="leg leg-a" id="legend-a">Person A</span>
+              <span class="leg leg-bridge">Bridge</span>
+              <span class="leg leg-b" id="legend-b">Person B</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="overlap-canvas"></canvas>
+            <div id="canvas-tooltip" class="canvas-tooltip hidden"></div>
+          </div>
+        </div>
+
+        <div class="bridges-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Discovered Overlaps</h3>
+              <p>Exact twins, semantic cousins & cross-domain sparks</p>
+            </div>
+          </div>
+
+          <div class="bridge-filters" id="bridge-filters">
+            <button type="button" class="filter-chip active" data-filter="all">All</button>
+            <button type="button" class="filter-chip" data-filter="exact">Exact</button>
+            <button type="button" class="filter-chip" data-filter="related">Related</button>
+          </div>
+
+          <div id="bridges-list" class="bridges-list"></div>
+
+          <div class="category-dna">
+            <h4>Shared Category DNA</h4>
+            <div id="category-bars" class="category-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 Personalised Conversation Starters -->
+      <section class="starters-section">
+        <div class="starters-header">
+          <div>
+            <span class="eyebrow-chip">10 PERSONALISED CONVERSATION STARTERS</span>
+            <h2 class="starters-title">Talk About This</h2>
+            <p class="starters-sub">Crafted directly from your exact & related overlaps. Star favorites, check off what you've talked about, or flip into Focus Deck mode.</p>
+          </div>
+
+          <div class="starters-controls">
+            <div class="inline-depth-switch">
+              <button type="button" class="mode-pill active" data-switch-depth="light">☀ Light Mode</button>
+              <button type="button" class="mode-pill" data-switch-depth="deep">✦ Deep Mode</button>
+            </div>
+
+            <div class="view-switch">
+              <button type="button" class="view-btn active" data-view="grid">Grid (10)</button>
+              <button type="button" class="view-btn" data-view="deck">Focus Deck</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress bar of discussed starters -->
+        <div class="conversation-progress">
+          <div class="progress-text">
+            <span>Conversation Momentum</span>
+            <strong id="progress-label">0 / 10 explored</strong>
+          </div>
+          <div class="progress-bar-track">
+            <div id="progress-bar-fill" class="progress-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Grid View -->
+        <div id="starters-grid" class="starters-grid"></div>
+
+        <!-- Interactive Focus Deck View -->
+        <div id="starters-deck-wrap" class="starters-deck-wrap hidden">
+          <div class="deck-stage">
+            <button id="deck-prev" class="deck-nav" type="button" aria-label="Previous starter">←</button>
+            <div id="deck-card-slot" class="deck-card-slot"></div>
+            <button id="deck-next" class="deck-nav" type="button" aria-label="Next starter">→</button>
+          </div>
+          <div id="deck-dots" class="deck-dots"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Live Room Modal -->
+  <div id="modal-room" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Live Two-Device Sync Room</h3>
+        <button class="close-modal" data-close="modal-room" type="button">✕</button>
+      </div>
+      <p class="modal-desc">
+        Create a live room and share the invite link or 6-character code so two strangers can enter their interests from separate devices in real time.
+      </p>
+      <div class="modal-actions-stack">
+        <button id="btn-create-room" class="primary-full-btn" type="button">Create New Live Room</button>
+        <div class="or-divider"><span>or join an existing room</span></div>
+        <div class="join-row">
+          <input id="input-join-code" type="text" placeholder="Enter code (e.g. OVL-4K9A)" maxlength="12" />
+          <button id="btn-join-room" class="secondary-btn" type="button">Join</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Studio Modal -->
+  <div id="modal-ai" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>AI Starter Studio</h3>
+        <button class="close-modal" data-close="modal-ai" type="button">✕</button>
+      </div>
+      <p class="modal-desc">
+        By default, our built-in <strong>Semantic Bridge Engine</strong> runs 100% locally with zero API keys needed. Want live LLM-generated starters? Add a Gemini or OpenAI key for this session.
+      </p>
+      <div class="ai-form">
+        <label for="input-ai-provider">Provider</label>
+        <select id="input-ai-provider">
+          <option value="auto">Auto-detect (Gemini / OpenAI)</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="openai">OpenAI</option>
+        </select>
+        <label for="input-ai-key">API Key (stored only in session memory)</label>
+        <input id="input-ai-key" type="password" placeholder="AIza... or sk-..." />
+        <div class="ai-toggle-row">
+          <label class="checkbox-row">
+            <input id="chk-use-ai" type="checkbox" />
+            <span>Enable live AI enhancement when generating starters</span>
+          </label>
+        </div>
+        <div class="modal-footer-btns">
+          <button id="btn-clear-ai" class="ghost-btn" type="button">Reset</button>
+          <button id="btn-save-ai" class="primary-btn" type="button">Save Preferences</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keepsake Card Modal -->
+  <div id="modal-keepsake" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card keepsake-modal">
+      <div class="modal-head">
+        <h3>Common Ground Keepsake</h3>
+        <button class="close-modal" data-close="modal-keepsake" type="button">✕</button>
+      </div>
+      <div id="keepsake-preview" class="keepsake-card"></div>
+      <div class="modal-footer-btns">
+        <button id="btn-copy-summary" class="primary-btn" type="button">Copy Shareable Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Slide-Over Drawer -->
+  <aside id="drawer-history" class="drawer-backdrop hidden" aria-label="Session History">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <h3>Saved Sessions (SQLite)</h3>
+        <button class="close-modal" data-close="drawer-history" type="button">✕</button>
+      </div>
+      <p class="modal-desc">Every overlap session, starred prompt, and note is persisted in your local database.</p>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/constellation.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
